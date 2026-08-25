@@ -1,22 +1,3 @@
-%% debate_tab_app — Firestore schema
-%% Generated from the Dart domain models in lib/features/*/domain/, so field
-%% names here are the literal Firestore keys, not a redrawing from memory.
-%%
-%% Render: paste into https://mermaid.live, or open in VS Code with the
-%% "Markdown Preview Mermaid Support" extension, or view on GitHub.
-%%
-%% READ THIS FIRST — three things an ER diagram cannot show about Firestore:
-%%
-%% 1. SOLID lines (||--o{) are true subcollections: the child physically
-%%    lives under the parent's document path. DOTTED lines (||..o{) are
-%%    id-field references between top-level collections — Firestore does not
-%%    enforce them, the app does.
-%% 2. Entities marked "EMBEDDED" are arrays/maps inside the parent document,
-%%    not collections. They have no document id and cannot be queried
-%%    independently. See firestore-tree.mmd for the real paths.
-%% 3. Firestore has no joins. Every dotted line is a separate read the client
-%%    performs and stitches together itself.
-
 erDiagram
 
     users {
