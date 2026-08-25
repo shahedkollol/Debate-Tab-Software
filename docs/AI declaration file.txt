@@ -5,7 +5,7 @@
 Name: Shahed Parves Kallol
 Student ID: 23101263
 Assignment: CSE489 - Project Idea Declaration (Debate Tab Soft)
-Date: August 4, 2026
+Date: August 25, 2026
 
 ------------------------------------------------------------
 1. AI TOOLS USED (check all that apply)
@@ -36,12 +36,18 @@ the object/data model of an existing open-source reference system
 (Tabbycat) at a conceptual level, which I used to understand standard
 debate-tabulation concepts (draws, ballots, adjudicator conflicts,
 standings). I then had Claude generate a list of features to cross-check
-If I were missing anything, to build my Wireframe Diagram, I built the 
-entity-relationship Schema Diagram (as Mermaid mmd format) for the app 
-where AI was not used, and drafted the text of my project declaration 
-document (features list, references, future enhancements) based on 
-decisions I made about scope. I reviewed, adjusted the scope of, and took 
-responsibility for all of the final content.
+if I were missing anything, to build my Wireframe Diagram. As the project
+progressed, I also used Claude to help me write up the app's architecture
+and feature documentation (the Feature-First + 4-Layer structure, the
+module map, the Firestore data schema, and the detailed feature
+breakdown by directory) into a written architecture & system report,
+based on my own codebase and the design decisions I had already made
+(power matching draws, BP/AP standings rules, break and bracket logic,
+RBAC model, etc.). I built the entity-relationship Schema Diagram (as
+Mermaid mmd format) and made all system-design and algorithm decisions
+myself; AI was not used to design the architecture, only to help
+structure and phrase the resulting documentation. I reviewed, adjusted
+the scope of, and took responsibility for all of the final content.
 
 ------------------------------------------------------------
 4. AI-ASSISTED SECTIONS
@@ -49,7 +55,8 @@ responsibility for all of the final content.
 List specific files/sections where AI helped significantly:
 
 File: debate_app_wireframe.pdf    Section: Screen wireframe (admin/participant/public flows)
-File: Shahed_Parves_Kallol_23101263_DebateTabSoft.docx  Section: Online Resources section 
+File: Shahed_Parves_Kallol_23101263_DebateTabSoft.docx  Section: Online Resources section
+File: project_architecture_report.md    Section: Architecture & feature documentation (module map, feature breakdown, Firestore schema write-up), based on my own codebase and design decisions
 
 ------------------------------------------------------------
 5. DECLARATION
@@ -61,7 +68,7 @@ I declare that:
 - I take full responsibility for my submission
 
 Signature: _SHAHED PARVES KALLOL_
-Date: _04.08.2026________________
+Date: _25.08.2026________________
 
 ============================================================
 Save as: docs/AI_Declaration.txt
