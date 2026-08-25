@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>debate_tab_app — wireframes</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm; }
+
+  :root {
+    --ink: #1a1a1a;
+    --line: #9aa0a6;
+    --line-soft: #d0d4d8;
+    --fill: #f1f3f4;
+    --fill-2: #e3e6e8;
+    --note: #6b5b2e;
+    --note-bg: #fdf7e6;
+    --note-line: #d9c37a;
+    --danger: #8b2b23;
+    --danger-bg: #fdeeec;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 28px 24px 60px;
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: #5f6368; font-size: 12px; margin: 0 0 6px; }
+  .sub code { font-family: var(--mono); font-size: 11px; }
+
+  h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    margin: 34px 0 12px;
+    padding-bottom: 5px;
+    border-bottom: 1.5px solid var(--ink);
+    break-after: avoid;
+  }
+  h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: #5f6368; }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 6px 18px;
+    border: 1px solid var(--line-soft); background: #fafbfb;
+    padding: 9px 12px; font-size: 11px; color: #3c4043; margin: 12px 0 4px;
+  }
+  .legend b { font-weight: 600; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; align-items: start; }
+  .wide { grid-column: 1 / -1; }
+
+  /* ---------- screen frame ---------- */
+  .screen { border: 1.5px solid var(--ink); background: #fff; break-inside: avoid; }
+  .screen > .route {
+    font-family: var(--mono); font-size: 10px; color: #3c4043;
+    background: var(--fill-2); padding: 4px 8px; border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  .body { padding: 9px; }
+
+  .appbar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--fill); border-bottom: 1px solid var(--line);
+    padding: 8px 9px; font-weight: 600; font-size: 12px;
+  }
+  .appbar .back { font-family: var(--mono); color: #5f6368; font-weight: 400; }
+  .appbar .spacer { flex: 1; }
+  .appbar .act { font-size: 10px; color: #3c4043; border: 1px solid var(--line); padding: 1px 5px; font-weight: 400; }
+
+  .tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--fill); }
+  .tabs div { flex: 1; text-align: center; font-size: 11px; padding: 6px 2px; color: #5f6368; }
+  .tabs div.on { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2.5px 0 var(--ink); }
+
+  .row { border: 1px solid var(--line-soft); padding: 6px 8px; margin-bottom: 5px; font-size: 11px; }
+  .row .t { font-weight: 600; }
+  .row .s { color: #5f6368; font-size: 10px; }
+  .row .r { float: right; color: #5f6368; font-size: 10px; }
+
+  .ph { border: 1px dashed var(--line); background: repeating-linear-gradient(135deg,#fff,#fff 5px,#f6f7f8 5px,#f6f7f8 10px);
+        color: #5f6368; font-size: 10px; padding: 10px 8px; text-align: center; margin-bottom: 5px; }
+
+  .btn { display: inline-block; border: 1.5px solid var(--ink); padding: 3px 9px; font-size: 10.5px; font-weight: 600; margin: 0 4px 4px 0; }
+  .btn.ghost { border: 1px solid var(--line); font-weight: 400; }
+  .btn.fab { border-radius: 14px; background: var(--fill); }
+  .btn.dis { border: 1px dashed var(--line); color: #9aa0a6; font-weight: 400; }
+  .btnbar { margin-top: 4px; }
+
+  .field { border: 1px solid var(--line); padding: 5px 7px; font-size: 10.5px; color: #5f6368; margin-bottom: 5px; }
+  .field b { color: var(--ink); font-weight: 600; display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 1px; }
+  .field.sel::after { content: "▾"; float: right; }
+
+  .sw { display: flex; align-items: center; gap: 7px; font-size: 11px; padding: 4px 0; border-bottom: 1px dotted var(--line-soft); }
+  .sw::before { content: ""; width: 20px; height: 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--fill); flex: none; }
+  .sw.on::before { background: var(--ink); border-color: var(--ink); }
+  .sw .s { color: #5f6368; font-size: 9.5px; }
+
+  .chip { display: inline-block; border: 1px solid var(--line); border-radius: 9px; padding: 1px 7px; font-size: 9.5px; color: #3c4043; margin: 0 3px 3px 0; }
+  .chip.warn { border-color: var(--note-line); background: var(--note-bg); color: var(--note); }
+
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 10px; }
+  table.tbl th, table.tbl td { border: 1px solid var(--line-soft); padding: 3px 5px; text-align: left; }
+  table.tbl th { background: var(--fill); font-size: 9.5px; text-transform: uppercase; letter-spacing: .04em; }
+  table.tbl td.n, table.tbl th.n { text-align: right; }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+  .tile { border: 1px solid var(--line); padding: 9px 4px; text-align: center; font-size: 10px; }
+  .tile.off { border-style: dashed; color: #9aa0a6; background: var(--fill); }
+  .tile .ic { display: block; font-size: 13px; margin-bottom: 2px; color: #5f6368; }
+
+  .dialog { border: 1.5px dashed var(--ink); background: #fff; padding: 9px; break-inside: avoid; }
+  .dialog .dt { font-weight: 700; font-size: 11.5px; margin-bottom: 6px; }
+  .dialog .route { font-family: var(--mono); font-size: 9.5px; color: #5f6368; margin-bottom: 6px; }
+
+  .note {
+    border-left: 3px solid var(--note-line); background: var(--note-bg);
+    padding: 6px 9px; font-size: 10.5px; color: var(--note); margin-top: 7px;
+  }
+  .note b { color: #4a3f1e; }
+  .note.hard { border-left-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+  .note.hard b { color: var(--danger); }
+
+  .caption { font-size: 10.5px; color: #5f6368; margin: 5px 0 0; }
+  footer { margin-top: 40px; border-top: 1px solid var(--line-soft); padding-top: 10px; font-size: 10.5px; color: #5f6368; }
+</style>
+</head>
+<body>
+
+<h1>debate_tab_app — screen wireframes</h1>
+<p class="sub">British&nbsp;Parliamentary / Asian&nbsp;Parliamentary tabulation. Every frame is drawn from the widget tree in
+<code>lib/features/&lt;feature&gt;/presentation/</code>, and every path is a literal <code>GoRoute</code> from
+<code>lib/core/router/app_router.dart</code> — 31 routes, all shown. Companion files:
+<code>firestore-schema.mmd</code>, <code>firestore-tree.mmd</code>, <code>screen-flow.mmd</code>.</p>
+
+<div class="legend">
+  <span><b>▭ solid box</b> — real widget in the code</span>
+  <span><b>▱ dashed box</b> — dialog / bottom sheet</span>
+  <span><b>▨ hatched</b> — repeating list content</span>
+  <span><b>◯ pill</b> — FloatingActionButton</span>
+  <span><b style="color:#6b5b2e">yellow note</b> — behaviour worth knowing</span>
+  <span><b style="color:#8b2b23">red note</b> — gap or caveat, not a feature</span>
+</div>
+<p class="caption">Greyscale on purpose: this is a structure and behaviour document, not a visual design. The app itself is Material&nbsp;3 with a seeded colour scheme.</p>
+
+<!-- ============================================================ -->
+<h2>1 · Entry <span>— which door you come through decides what you can read</span></h2>
+
+<div class="grid-3">
+
+  <div class="screen">
+    <div class="route">/</div>
+    <div class="body">
+      <div class="ph" style="padding:26px 8px">◍<br>CircularProgressIndicator</div>
+      <div class="note">Waits for Firebase to report initial auth state, then the router redirect sends you on. Nothing else here.</div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/login</div>
+    <div class="appbar">Sign in</div>
+    <div class="body">
+      <div class="field"><b>Email</b>you@example.com</div>
+      <div class="field"><b>Password</b>••••••••</div>
+      <div class="btnbar"><span class="btn">Sign in</span><span class="btn ghost">Create account</span></div>
+      <div class="btnbar"><span class="btn ghost">Forgot password</span></div>
+      <div class="note">Error text appears inline under the form, not as a snackbar.</div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/register</div>
+    <div class="appbar">Create account</div>
+    <div class="body">
+      <div class="field"><b>Display name</b></div>
+      <div class="field"><b>Email</b></div>
+      <div class="field"><b>Password</b></div>
+      <div class="btnbar"><span class="btn">Register</span></div>
+      <div class="note"><b>Zero roles on creation.</b> Writes <code>users/{uid}</code> with <code>isSuperAdmin:false</code> and an empty roles map — and <code>firestore.rules</code> rejects the write if either is otherwise.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================ -->
+<h2>2 · Admin — tournament level</h2>
+
+<div class="grid">
+
+  <div class="screen">
+    <div class="route">/admin</div>
+    <div class="appbar">Tournaments <span class="spacer"></span><span class="act">sign out</span></div>
+    <div class="body">
+      <div class="row"><span class="r">BP</span><span class="t">Nationals 2026</span><br><span class="s">nationals-2026</span></div>
+      <div class="row"><span class="r">AP</span><span class="t">Winter Open</span><br><span class="s">winter-open</span></div>
+      <div class="ph">▨ one row per tournament</div>
+      <div class="btnbar"><span class="btn fab">◯ New tournament</span></div>
+      <div class="note">Open to <b>any</b> account, not just admins — creating a tournament is how you get your first admin role at all, so this screen cannot be admin-gated. Empty state: “No tournaments yet.”</div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/admin/tournaments/new &nbsp;·&nbsp; /admin/tournaments/:id/edit</div>
+    <div class="appbar"><span class="back">←</span> New tournament</div>
+    <div class="body">
+      <div class="field"><b>Name</b></div>
+      <div class="field"><b>Slug</b> used in the public URL</div>
+      <div class="field sel"><b>Format</b> British Parliamentary (BP)</div>
+      <div class="btnbar"><span class="btn">Save</span></div>
+      <div class="note"><b>Format is the one flag that makes everything downstream format-aware</b> — 4 teams per room vs 2, ballot layout, points, standings columns. <code>creatorUid</code> is set here and is immutable afterwards, even for a super admin.</div>
+    </div>
+  </div>
+
+  <div class="screen wide">
+    <div class="route">/admin/tournaments/:id</div>
+    <div class="appbar"><span class="back">←</span> Nationals 2026 <span class="spacer"></span><span class="act">⋮ Delete tournament</span></div>
+    <div class="body">
+      <div><span class="chip">BP · 4 teams per room</span><span class="chip warn">View only — not your tournament</span></div>
+      <div style="margin:7px 0 5px;border:1.5px solid var(--ink);background:#f1f3f4;padding:9px;display:flex;align-items:flex-start;gap:8px;break-inside:avoid">
+        <span>🌐</span>
+        <span style="flex:1">
+          <b>Public tab site</b><br>
+          <code style="font-size:9px">https://debatetabsoftware.web.app/public/nationals-2026</code><br>
+          <span style="font-size:9px">Draws, motions, standings and the break stay hidden here until each is released.</span>
+        </span>
+        <span style="font-size:10px;border:1px solid var(--line);padding:1px 5px">⧉ Copy</span>
+        <span style="font-size:10px;border:1px solid var(--line);padding:1px 5px">Open</span>
+      </div>
+      <p class="caption" style="margin:7px 0 5px"><b>Set up next</b></p>
+      <div class="tiles">
+        <div class="tile"><span class="ic">👥</span>Participants</div>
+        <div class="tile"><span class="ic">⚖︎</span>Adjudicators</div>
+        <div class="tile"><span class="ic">🏛</span>Venues</div>
+        <div class="tile"><span class="ic">🎲</span>Draw</div>
+        <div class="tile"><span class="ic">📝</span>Motions</div>
+        <div class="tile"><span class="ic">✓</span>Ballots<br><span style="font-size:9px">In each round's rooms</span></div>
+        <div class="tile"><span class="ic">📊</span>Standings</div>
+        <div class="tile"><span class="ic">🏆</span>Break &amp; knockouts</div>
+        <div class="tile"><span class="ic">💬</span>Feedback</div>
+      </div>
+      <div class="note">The <span class="chip warn">View only</span> chip appears when <code>profile.isAdminOf(id)</code> is false — a super admin browsing someone else's tournament, for instance. It hides buttons; <code>firestore.rules</code> is what actually stops the write.</div>
+      <div class="note">The <b>Public tab site</b> card is the only route from the admin area to <code>/public/{slug}</code> — the public site deliberately never links back in. The URL comes from <code>shareableLink()</code>, which combines <code>Uri.base.origin</code> with the route; <code>main.dart</code> calls <code>usePathUrlStrategy()</code>, so it is a clean path rather than the <code>/#/</code> hash form. Off the web it degrades to the bare path, there being no address bar to quote.</div>
+      <div class="note">The <b>Ballots</b> tile navigates to the <b>round list</b>, not a ballot index — there is no <code>/ballots</code> route, only <code>/draw/{roundId}/ballot/{debateId}</code>, so a ballot is always reached through its room. The subtitle says so rather than letting the label imply a screen that doesn't exist.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================ -->
+<h2>3 · Admin — participants, judges, rooms, motions</h2>
+
+<div class="grid">
+
+  <div class="screen">
+    <div class="route">/admin/tournaments/:id/participants</div>
+    <div class="appbar"><span class="back">←</span> Participants</div>
+    <div class="tabs"><div class="on">Teams</div><div>Institutions</div></div>
+    <div class="body">
+      <div class="row"><span class="r">edit ›</span><span class="t">Oxford A</span><br><span class="s">Normal · 2 speakers · Oxford</span></div>
+      <div class="row"><span class="r">edit ›</span><span class="t">Swing 1</span><br><span class="s">Swing · does not break</span></div>
+      <div class="ph">▨ one row per team</div>
+      <div class="btnbar"><span class="btn fab">◯ Import CSV</span><span class="btn fab">◯ Add team</span></div>
+      <div class="note">Two FABs stacked, import first. <b>Institutions tab</b> is separate reference data shared across tournaments — “Oxford Debating Society” exists once, not once per tournament.</div>
+    </div>
+  </div>
+
+  <div class="dialog">
+    <div class="route">dialog on /…/participants</div>
+    <div class="dt">Import teams</div>
+    <div class="ph" style="text-align:left; padding:14px 8px">paste CSV or TSV here<br>▨ multi-line text field</div>
+    <div class="row"><span class="t">Which columns?</span><br><span class="s">team · institution · speaker1 · speaker2 … plus accepted aliases</span></div>
+    <div class="ph">▨ preview: 12 teams parsed, 2 lines skipped</div>
+    <div class="row"><span class="s">Line 3: row has no team name</span></div>
+    <div class="btnbar"><span class="btn ghost">Cancel</span><span class="btn">Import</span></div>
+    <div class="note"><b>Paste-box, not a file picker</b> — deliberately, so there is no per-platform file plugin and no new dependency. Hand-rolled RFC 4180 parser: quoted fields, embedded commas, CRLF, header aliases.</div>
+    <div class="note hard"><b>Line numbers count only non-blank rows</b>, so a file with blank lines reports numbers lower than the spreadsheet's own. Documented on <code>TeamCsvRow.lineNumber</code>.</div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/admin/tournaments/:id/adjudicators</div>
+    <div class="appbar"><span class="back">←</span> Adjudicators</div>
+    <div class="body">
+      <div class="row"><span class="r">edit ›</span><span class="t">A. Rahman</span><br><span class="s">Test 78 · Chair eligible · Oxford</span></div>
+      <div class="row"><span class="r">copy link ›</span><span class="t">S. Chen</span><br><span class="s">Test 71 · Independent · 2 conflicts</span></div>
+      <div class="ph">▨ one row per adjudicator</div>
+      <div class="btnbar"><span class="btn fab">◯ Add adjudicator</span></div>
+      <div class="note">Each judge row exposes their <b>private ballot link</b> <code>/judge/{id}/{token}</code> to copy and send.</div>
+      <div class="note hard"><b>The token is a bearer secret, not a password.</b> It lives inside an adjudicator document that any session can read, so anyone who can enumerate adjudicator ids can read tokens. It keeps an honest judge's link private; it does not withstand an attacker with read access.</div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/…/adjudicators/new &nbsp;·&nbsp; /…/adjudicators/:adjudicatorId/edit</div>
+    <div class="appbar"><span class="back">←</span> Add adjudicator</div>
+    <div class="body">
+      <div class="field"><b>Name</b></div>
+      <div class="field sel"><b>Institution</b> optional</div>
+      <div class="field"><b>Test score</b> drives chair selection</div>
+      <div class="sw on">Chair eligible</div>
+      <div class="sw">Independent<span class="s">not attached to an institution</span></div>
+      <p class="caption" style="margin:7px 0 3px"><b>Conflicts</b></p>
+      <div class="ph">▨ multi-select: teams · institutions · other adjudicators</div>
+      <div class="btnbar"><span class="btn">Save</span></div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/admin/tournaments/:id/venues</div>
+    <div class="appbar"><span class="back">←</span> Venues</div>
+    <div class="body">
+      <div class="row"><span class="r">priority 10</span><span class="t">Main Hall</span></div>
+      <div class="row"><span class="r">priority 5</span><span class="t">Room 2.14</span></div>
+      <div class="ph">▨ one row per venue</div>
+      <div class="btnbar"><span class="btn fab">◯ Add venue</span></div>
+      <div class="note">Priority orders room assignment — the highest-priority rooms are filled first, so a shortfall hits the worst rooms.</div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/admin/tournaments/:id/motions</div>
+    <div class="appbar"><span class="back">←</span> Motions</div>
+    <div class="body">
+      <div class="row"><span class="r">Round 1</span><span class="t">THW abolish…</span><br><span class="s">has info slide</span></div>
+      <div class="row"><span class="r">unassigned</span><span class="t">THBT…</span></div>
+      <div class="ph">▨ one row per motion</div>
+      <div class="btnbar"><span class="btn fab">◯ Add motion</span></div>
+      <div class="note">A motion is a free-floating document until it is assigned a <code>roundId</code>. The public site needs <b>both</b> the round's <code>motionReleased</code> flag <b>and</b> an assignment before it shows anything.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================ -->
+<h2>4 · Admin — the round pipeline <span>— rounds → availability → draw → allocate → ballots</span></h2>
+
+<div class="grid">
+
+  <div class="screen">
+    <div class="route">/admin/tournaments/:id/draw</div>
+    <div class="appbar"><span class="back">←</span> Rounds</div>
+    <div class="body">
+      <div class="row"><span class="r">⋮</span><span class="t">Round 1</span><br><span class="s">Preliminary · draw released · results released</span></div>
+      <div class="row"><span class="r">⋮</span><span class="t">Round 3</span><br><span class="s">Preliminary · silent · draw generated</span></div>
+      <div class="row"><span class="r">⋮</span><span class="t">Semifinals</span><br><span class="s">Elimination · Open break · seq 1</span></div>
+      <div class="ph">▨ one row per round, ordered by roundNo</div>
+      <div class="btnbar"><span class="btn fab">◯ Add round</span></div>
+      <div class="note">The <b>⋮</b> menu on each row is the only way to <b>Round settings</b> and <b>Availability</b>. Elimination rounds appear here automatically once a break category generates them.</div>
+    </div>
+  </div>
+
+  <div class="dialog">
+    <div class="route">dialog on /…/draw</div>
+    <div class="dt">Round settings</div>
+    <div class="field sel"><b>Stage</b> Preliminary</div>
+    <div class="sw on">Release draw<span class="s">show this round's rooms on the public tab</span></div>
+    <div class="sw">Release motion</div>
+    <div class="sw on">Release results<span class="s">include this round in published standings</span></div>
+    <div class="sw">Silent round<span class="s">never published — usually the last prelim</span></div>
+    <div class="btnbar"><span class="btn ghost">Cancel</span><span class="btn">Save</span></div>
+    <div class="note"><b>Four independent flags, and that is the point.</b> A draw can be public while the motion is not; results can be entered and never published. The public site keys every tab off one of these, never off “does the data exist”.</div>
+    <div class="note hard"><b><code>drawReleased</code> and <code>motionReleased</code> are enforced by this app only</b>, not by <code>firestore.rules</code>. The judge portal needs unreleased rooms, and a read rule cannot inspect a URL token, so no rule can admit the judge and exclude a stranger. <code>roundsGenerated</code> on a break category is the one release flag Firestore enforces itself.</div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/…/draw/:roundId/availability</div>
+    <div class="appbar"><span class="back">←</span> Availability · Round 3 <span class="spacer"></span><span class="act">copy from ▾</span></div>
+    <div class="tabs"><div class="on">Teams</div><div>Adjudicators</div><div>Venues</div></div>
+    <div class="body">
+      <div class="btnbar"><span class="btn ghost">All in</span><span class="btn ghost">All out</span></div>
+      <div class="sw on">Oxford A</div>
+      <div class="sw on">Oxford B</div>
+      <div class="sw">Cambridge A<span class="s">unavailable this round</span></div>
+      <div class="ph">▨ one switch per participant</div>
+      <div class="note">Stored as one <code>availability/current</code> document per round holding only the <b>unavailable</b> ids — so a new round defaults to everyone in, without writing a row per participant. <b>Copy from</b> another round is the realistic workflow: absences persist.</div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/…/draw/:roundId</div>
+    <div class="appbar"><span class="back">←</span> Draw · Round 3</div>
+    <div class="body">
+      <div><span class="chip">Preliminary</span><span class="chip">draw generated</span><span class="chip warn">2 teams unavailable</span></div>
+      <div class="btnbar"><span class="btn">Generate draw</span><span class="btn ghost">Availability</span><span class="btn ghost">Allocate</span></div>
+      <div class="row"><span class="r">edit ›</span><span class="t">Main Hall · bracket 4</span><br><span class="s">OG Oxford A · OO Cambridge B · CG Durham A · CO LSE A</span></div>
+      <div class="row"><span class="r">edit ›</span><span class="t">Room 2.14 · bracket 2</span><br><span class="s">OG … · OO … · CG … · CO …</span></div>
+      <div class="ph">▨ one card per room · empty state “No draw generated for this round yet.”</div>
+      <div class="note">Generating twice prompts <b>“Regenerate draw?”</b> first — it discards the existing rooms. <b>Edit room</b> opens a dialog to swap a team's side or reassign the venue by hand.</div>
+      <div class="note">Pairing is power-paired into points brackets with in-bracket swaps for institution and history conflicts, plus a per-room brute force over side assignments. A bracket that cannot fill its rooms <b>splits evenly</b> across them rather than leaving one room short.</div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/…/draw/:roundId/allocate</div>
+    <div class="appbar"><span class="back">←</span> Allocate adjudicators</div>
+    <div class="body">
+      <div class="btnbar"><span class="btn">Auto-allocate chairs</span></div>
+      <div class="row"><span class="t">Main Hall</span><br>
+        <span class="chip">A. Rahman · Chair</span><span class="chip">S. Chen · Panellist</span><span class="chip warn">⚠ institution conflict</span><br>
+        <span class="btn ghost" style="margin-top:4px">+ Add adjudicator</span></div>
+      <div class="ph">▨ one card per room</div>
+      <div class="note">Auto-allocate assigns the highest test-score eligible judge as chair per room and leaves panels to you. Conflicts are surfaced as warnings, <b>never silently avoided</b> — the tab team decides.</div>
+      <div class="note">Empty state is a hard stop: “Generate a draw for this round first.”</div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/…/draw/:roundId/ballot/:debateId</div>
+    <div class="appbar"><span class="back">←</span> Ballots · Main Hall</div>
+    <div class="body">
+      <div class="row"><span class="r">v2 · confirmed</span><span class="t">A. Rahman</span><br><span class="s">submitted 14:32 · OG 3 · OO 2 · CG 1 · CO 0</span></div>
+      <div class="row"><span class="r">v1 · discarded</span><span class="t">A. Rahman</span><br><span class="s">superseded</span></div>
+      <div class="ph">▨ one row per submitted ballot</div>
+      <div class="btnbar"><span class="btn fab">◯ Enter ballot</span></div>
+      <div class="note"><b>Ballots are append-only with a version.</b> A correction is a new ballot; the old one is discarded, not edited. Only <code>confirmed &amp;&amp; !discarded</code> ballots reach standings.</div>
+    </div>
+  </div>
+
+  <div class="screen wide">
+    <div class="route">/…/draw/:roundId/ballot/:debateId/new &nbsp;·&nbsp; also reached as /judge/:adjudicatorId/:token/ballot/:roundId/:debateId</div>
+    <div class="appbar"><span class="back">←</span> Submit ballot</div>
+    <div class="body">
+      <div class="field sel"><b>Motion</b> Not selected</div>
+      <table class="tbl">
+        <tr><th>Side</th><th>Team</th><th class="n">Rank</th><th>Speaker</th><th class="n">Score</th><th class="n">Reply</th><th>Discard</th></tr>
+        <tr><td>OG</td><td>Oxford A</td><td class="n">1st</td><td>speaker ▾</td><td class="n">76.0</td><td class="n">—</td><td>☐</td></tr>
+        <tr><td>OG</td><td>Oxford A</td><td class="n">·</td><td>speaker ▾</td><td class="n">75.5</td><td class="n">—</td><td>☐</td></tr>
+        <tr><td>OO</td><td>Cambridge B</td><td class="n">2nd</td><td>speaker ▾</td><td class="n">74.0</td><td class="n">—</td><td>☐</td></tr>
+        <tr><td colspan="7" style="color:#5f6368">▨ BP: 4 teams × 2 speeches · AP: 2 teams × 3 speeches + reply</td></tr>
+      </table>
+      <div class="btnbar"><span class="btn">Submit</span></div>
+      <div class="note"><b>One form, two callers.</b> An admin entering a paper ballot and a judge on their private link render the same page; the judge variant carries <code>adjudicatorId</code>+<code>token</code> and returns to the judge portal on success instead of the admin ballot list. Team ranks derive points by format — BP 3-2-1-0, AP 1-0.</div>
+      <div class="note">The <b>Discard</b> column handles iron-person speeches: the duplicate is excluded from speaker rankings but still counts toward the team score.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================ -->
+<h2>5 · Admin — results, break, feedback</h2>
+
+<div class="grid">
+
+  <div class="screen">
+    <div class="route">/admin/tournaments/:id/standings</div>
+    <div class="appbar"><span class="back">←</span> Standings</div>
+    <div class="tabs"><div class="on">Teams</div><div>Speakers</div></div>
+    <div class="body">
+      <table class="tbl">
+        <tr><th class="n">Rank</th><th>Team</th><th class="n">Pts</th><th class="n">Spk</th><th class="n">1sts</th><th class="n">2nds</th><th class="n">StdDev</th></tr>
+        <tr><td class="n">1</td><td>Oxford A</td><td class="n">9</td><td class="n">452.5</td><td class="n">3</td><td class="n">0</td><td class="n">1.2</td></tr>
+        <tr><td class="n">2</td><td>Durham A</td><td class="n">8</td><td class="n">449.0</td><td class="n">2</td><td class="n">2</td><td class="n">2.0</td></tr>
+        <tr><td colspan="7" style="color:#5f6368">▨ 1sts / 2nds columns appear only when format is BP</td></tr>
+      </table>
+      <div class="row" style="margin-top:7px"><span class="t">Publish bar</span> <span class="s">(admins only)</span><br>
+        <span class="s">public table currently stops at Round 3</span><br>
+        <span class="btn" style="margin-top:4px">Publish</span><span class="btn ghost">Unpublish</span></div>
+      <div class="note">Tiebreaks in order: points → total speaker score → firsts → seconds → lower standard deviation. Empty state: “No confirmed results yet.”</div>
+      <div class="note"><b>Publishing is explicit and lossy on purpose.</b> The snapshot counts only rounds that are preliminary <b>and</b> <code>resultsReleased</code> <b>and</b> not <code>silent</code>, where this screen shows everything. The confirmation names both halves — what counted and <b>what was withheld</b>. An admin who expected a round to count needs to learn it here, not from a competitor.</div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/admin/tournaments/:id/break &nbsp;·&nbsp; /…/break/:categoryId</div>
+    <div class="appbar"><span class="back">←</span> Break &amp; knockouts</div>
+    <div class="body">
+      <div class="row"><span class="r">8 teams · rounds generated</span><span class="t">Open</span></div>
+      <div class="row"><span class="r">4 teams · draft</span><span class="t">ESL</span></div>
+      <div class="btnbar"><span class="btn fab">◯ Add category</span></div>
+      <p class="caption" style="margin:9px 0 4px"><b>Category detail</b></p>
+      <div class="field"><b>Break size</b> 8</div>
+      <div class="sw">Restrict to selected teams<span class="s">off means every team is eligible — an Open break</span></div>
+      <div class="btnbar"><span class="btn">Compute break</span><span class="btn">Generate elimination rounds</span></div>
+      <table class="tbl">
+        <tr><th class="n">Seed</th><th>Team</th><th class="n">Pts</th><th class="n">Spk</th></tr>
+        <tr><td class="n">1</td><td>Oxford A</td><td class="n">9</td><td class="n">452.5</td></tr>
+        <tr><td colspan="4" style="color:#5f6368">▨ one row per breaking team · warnings listed above</td></tr>
+      </table>
+      <div class="note">Two distinct steps: <b>compute</b> is a recomputable draft, <b>generate rounds</b> is the commitment — it flips <code>roundsGenerated</code>, which is what makes the break visible on the public site and creates the elimination rounds in the Rounds list.</div>
+      <div class="note">Break sizes that don't fold cleanly into a bracket are <b>rejected rather than approximated</b>. Swing and bye teams never break.</div>
+    </div>
+  </div>
+
+  <div class="screen wide">
+    <div class="route">/admin/tournaments/:id/feedback &nbsp;·&nbsp; /…/feedback/:adjudicatorId</div>
+    <div class="appbar"><span class="back">←</span> Adjudicator feedback</div>
+    <div class="body">
+      <div class="row"><span class="r">avg 4.2 · 5 responses</span><span class="t">A. Rahman</span></div>
+      <div class="row"><span class="r">no feedback yet</span><span class="t">S. Chen</span></div>
+      <div class="ph">▨ one row per adjudicator, with rolling average</div>
+      <p class="caption" style="margin:9px 0 4px"><b>One judge's detail</b></p>
+      <div class="row"><span class="r">Round 2 · Main Hall</span><span class="t">★ 5 — from Oxford A (team)</span><br><span class="s">“Clear, well-structured oral.”</span></div>
+      <div class="row"><span class="r">Round 3 · Room 2.14</span><span class="t">★ 3 — from S. Chen (co-panellist)</span><br><span class="s">confidential</span></div>
+      <div class="btnbar"><span class="btn fab">◯ Enter a paper form</span></div>
+      <div class="note">Score is one 1–5 value plus a comment — not Tabbycat's configurable question sets. Source is either a team or a co-panellist, and the entry flow asks <b>“Where is this feedback from?”</b> first because that determines which id is recorded.</div>
+      <div class="note hard"><b>Read is admin-only, by rule.</b> Judges can create feedback through their token link but can never read what has been said about them — including their own page in this screen.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================ -->
+<h2>6 · Judge portal <span>— no account. Anonymous session + URL token</span></h2>
+
+<div class="grid-3">
+
+  <div class="screen">
+    <div class="route">/judge/:adjudicatorId/:token</div>
+    <div class="appbar">Judge portal</div>
+    <div class="body">
+      <p style="font-size:11px;margin:0 0 6px"><b>Hi, A. Rahman</b></p>
+      <div class="row"><span class="t">Round 3</span><br>
+        <span class="s">Main Hall · Chair</span><br>
+        <span class="btn ghost" style="margin-top:4px">Submit ballot</span><span class="btn ghost">Give feedback</span></div>
+      <div class="ph">▨ one card per round where you are on a panel</div>
+      <div class="note">Reads <b>every</b> round and <b>every</b> debate in the tournament and filters to your own panels in Dart. That is why unreleased rooms must stay readable — a judge is told their room <b>before</b> the draw goes public.</div>
+      <div class="note">Empty state: “No rounds have been created yet.”</div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/judge/…/ballot/:roundId/:debateId</div>
+    <div class="appbar"><span class="back">←</span> Submit ballot</div>
+    <div class="body">
+      <div class="ph" style="padding:16px 8px">same form as<br><b>Enter ballot</b> in §4</div>
+      <div class="note">The token is written <b>into</b> the ballot document. <code>isValidJudgeToken()</code> in the rules cross-checks it against the real adjudicator record, which is how the write is authorized with no account.</div>
+      <div class="note">Re-verifies the token here too — this route can be opened directly, so it never assumes the portal already checked.</div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/judge/…/feedback/:roundId/:debateId/:targetId</div>
+    <div class="appbar"><span class="back">←</span> Feedback</div>
+    <div class="body">
+      <div class="row"><span class="t">Who is this feedback about?</span><br><span class="s">S. Chen · Panellist</span><br><span class="s">M. Osei · Trainee</span></div>
+      <div class="field"><b>Score</b> ★ 1 – 5</div>
+      <div class="ph">comments ▨</div>
+      <div class="btnbar"><span class="btn">Submit</span></div>
+      <div class="note">Validates the <b>rater's</b> token, not the rated judge's — those are different people, and requiring the target's token would make peer feedback impossible.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================ -->
+<h2>7 · Public tab site <span>— no account. Anonymous session</span></h2>
+
+<div class="grid">
+
+  <div class="screen">
+    <div class="route">/public</div>
+    <div class="appbar">Tournaments</div>
+    <div class="body">
+      <div class="row"><span class="r">BP</span><span class="t">Nationals 2026</span></div>
+      <div class="ph">▨ one row per tournament</div>
+      <div class="note">Empty state: “No tournaments have been published yet.”</div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">/public/:slug</div>
+    <div class="appbar">Nationals 2026</div>
+    <div class="tabs"><div class="on">Draws</div><div>Standings</div><div>Break</div><div>Motions</div></div>
+    <div class="body">
+      <div class="row"><span class="t">Round 1</span><br><span class="s">Main Hall — OG Oxford A · OO Cambridge B · CG Durham A · CO LSE A</span></div>
+      <div class="row"><span class="t">Round 3</span><br><span class="s">Silent round — results are not published</span></div>
+      <div class="ph">▨ released rounds only · empty tab shows an icon + one line</div>
+      <div class="note"><b>Every tab keys off a release flag, never off “does the data exist”.</b> A generated-but-unreleased draw, an unpublished table and an unannounced break all sit in Firestore and all must be invisible here.</div>
+      <div class="note">Silent rounds still <b>show their draw</b> with “results are not published” — competitors need to know which room to go to.</div>
+      <div class="note">Standings here is a <b>published snapshot</b>, not a live computation: ballot reads require a registered account, so a visitor has nothing to compute a table from. Rows store team and speaker <b>names</b>, not ids, so the snapshot stands alone.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="grid" style="margin-top:16px">
+  <div class="screen">
+    <div class="route">/adjudicator</div>
+    <div class="appbar">My debates</div>
+    <div class="body">
+      <p style="font-size:11px;margin:0 0 6px">Signed in as <b>a.rahman@example.com</b></p>
+      <div class="ph">▨ rounds and rooms for this account's adjudicator role</div>
+      <div class="note">For an account that holds only adjudicator or team roles — no admin access anywhere. The router sends such accounts here instead of the tournament picker, and redirects <b>away</b> if the account has neither role, rather than admitting it to an empty screen.</div>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="route">PublicSessionGate — wraps all 5 /public and /judge routes</div>
+    <div class="body">
+      <div class="ph" style="padding:16px 8px">◍ waiting for session</div>
+      <div class="ph" style="padding:12px 8px">⚠ “Could not start a session for the public site.” <span style="display:block;margin-top:4px">▭ Retry</span></div>
+      <div class="note">Signs the visitor in anonymously before the page's first Firestore read — that is what lets <code>firestore.rules</code> require a session everywhere instead of <code>allow read: if true</code>. <b>No-op if a session already exists</b>, so an admin checking their own tab site is not silently logged out.</div>
+      <div class="note hard"><b>Requires Anonymous sign-in enabled in the Firebase console.</b> Without it, <code>/public</code> and <code>/judge</code> show the error state above instead of a tab site.</div>
+      <div class="note hard">An anonymous session is <b>not an identity and not enforcement</b> — the web API key needed to mint one is public. It raises the cost of scraping from a bare REST GET to a Firebase handshake. <b>App Check</b> is what would make it a real boundary, and it is not built.</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <b>Fidelity note.</b> Drawn from the widget trees, not from a design. Where the code and the intent disagree — the app-level-only
+  draw and motion gates, the judge token as a bearer secret, CSV line numbering — the wireframe shows the code and
+  flags the gap in red. Nothing in this document has been observed running: <code>flutter test</code> cannot open a socket in the
+  environment this was built in, so no screen here has ever rendered a frame. Layout proportions are indicative; widget
+  structure, labels, empty states and route paths are literal.
+</footer>
+
+</body>
+</html>

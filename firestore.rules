@@ -1,0 +1,277 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Any session at all, including an anonymous one. This is the gate for
+    // *reading* tournament structure - rounds, debates, motions, teams - which
+    // the public tab site and the session-less judge portal both need.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // An anonymous session, created by PublicSessionGate when a visitor opens
+    // /public or /judge. Deliberately NOT an identity: it says "this request
+    // came through a Firebase client", nothing about who.
+    function isAnonymous() {
+      return isSignedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    // A real registered account. Every rule that used to say isSignedIn()
+    // meaning "a logged-in human" says this instead.
+    //
+    // This split is load-bearing, and getting it wrong is worse than not
+    // having anonymous auth at all: `ballots` read and `ballots`/`feedback`
+    // create were gated on isSignedIn(), so the moment anonymous sign-in is
+    // enabled in the console, a bare isSignedIn() would let anyone mint a
+    // token with the (public, client-embedded) web API key and then read every
+    // ballot in the database or forge ballots on any debate. Anonymous
+    // sessions get reads of tournament structure and nothing else.
+    function isRegistered() {
+      return isSignedIn() && !isAnonymous();
+    }
+
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // isRegistered() first, not isSignedIn(): an anonymous session has no
+    // users/{uid} document, so myProfile() would get() a missing doc and
+    // error. Short-circuiting on the cheap check keeps anonymous requests
+    // from burning a document read to arrive at the same denial.
+    function isSuperAdmin() {
+      return isRegistered() && myProfile().isSuperAdmin == true;
+    }
+
+    // The real security check for "can this user manage tournament X."
+    // Deliberately reads tournaments/{tournamentId}.creatorUid directly,
+    // NOT the user's own tournamentRoles map - that map is a convenience
+    // cache the client writes for itself (fast UI routing, badges), and
+    // trusting it here would let someone grant themselves access to any
+    // tournament just by writing a claim into their own profile.
+    function isAdminOfTournamentId(tournamentId) {
+      return isSuperAdmin() ||
+        (isRegistered() &&
+         get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.creatorUid == request.auth.uid);
+    }
+
+    // For collections that hold a tournamentRef field rather than living
+    // in the tournaments/{id}/... path (teams, adjudicators, venues, etc).
+    function isAdminOfTournamentRef(data) {
+      return isAdminOfTournamentId(data.tournamentRef);
+    }
+
+    function isValidTournament(data) {
+      return data.name is string && data.name.size() > 0
+        && data.slug is string && data.slug.size() > 0
+        && data.format in ['BP', 'AP']
+        && data.creatorUid is string && data.creatorUid.size() > 0;
+    }
+
+    // Lets a /judge/{id}/{token} visitor submit a ballot: the write itself
+    // carries the adjudicator id and token, and this cross-checks both against
+    // the real adjudicator record. The visitor's session (anonymous, since
+    // PublicSessionGate creates one) says nothing about who they are - identity
+    // here is the token and only the token. See the security note on
+    // Adjudicator.privateUrlToken in the Dart model for the trade-off this
+    // accepts (the token travels with an otherwise readable document).
+    //
+    // Why writes can do this and reads cannot: only a write carries
+    // request.resource.data. A read rule has no way to see a token the client
+    // claims to hold, which is the whole reason unreleased draws can't be
+    // gated on their release flag while the judge portal needs them.
+    function isValidJudgeToken(data) {
+      return data.submitterAdjudicatorId is string
+        && data.submitterToken is string
+        && get(/databases/$(database)/documents/adjudicators/$(data.submitterAdjudicatorId)).data.privateUrlToken == data.submitterToken;
+    }
+
+    // Anyone can register (create their own doc), but only with the safe
+    // defaults - isSuperAdmin can never be set true at signup, and
+    // tournamentRoles must start empty. Once signed in, a user can freely
+    // rewrite their OWN tournamentRoles cache (it's not security-critical,
+    // see isAdminOfTournamentId above) but can never touch isSuperAdmin or
+    // email themselves - only an existing super admin can do that, e.g. to
+    // promote the very first super admin account by hand in the console.
+    //
+    // isRegistered() throughout: anonymous sessions have no business in
+    // `users` at all, and without this an anonymous visitor could create a
+    // junk profile document keyed by their throwaway uid.
+    match /users/{uid} {
+      allow read: if isRegistered() && (request.auth.uid == uid || isSuperAdmin());
+
+      allow create: if isRegistered() && request.auth.uid == uid
+        && request.resource.data.isSuperAdmin == false
+        && request.resource.data.tournamentRoles.size() == 0;
+
+      allow update: if isSuperAdmin()
+        || (isRegistered() && request.auth.uid == uid
+            && request.resource.data.isSuperAdmin == resource.data.isSuperAdmin
+            && request.resource.data.email == resource.data.email);
+
+      allow delete: if isSuperAdmin();
+    }
+
+    match /tournaments/{tournamentId} {
+      allow read: if isSignedIn(); // public tab site reads tournament metadata
+
+      // Anyone signed in with a real account can create a tournament, becoming
+      // its admin by virtue of creatorUid == their own uid - this is what makes
+      // self-registration safe: the access it grants is scoped to exactly
+      // the tournament they just made, nothing else. isRegistered(), so a
+      // throwaway anonymous session can't spam tournaments into existence.
+      allow create: if isRegistered()
+        && isValidTournament(request.resource.data)
+        && request.resource.data.creatorUid == request.auth.uid;
+
+      // creatorUid is immutable after creation, even for a super admin
+      // edit - ownership doesn't transfer via a normal update.
+      allow update: if isValidTournament(request.resource.data)
+        && request.resource.data.creatorUid == resource.data.creatorUid
+        && isAdminOfTournamentId(tournamentId);
+
+      allow delete: if isAdminOfTournamentId(tournamentId);
+
+      match /rounds/{roundId} {
+        allow read: if isSignedIn();
+        allow write: if isAdminOfTournamentId(tournamentId);
+
+        // A `write` on the round document does NOT cover its subcollections -
+        // rules don't inherit downward - so availability needs its own match
+        // or every save from the availability page is denied.
+        match /availability/{docId} {
+          // Readable by any session so the tab site can show "team X is not
+          // competing this round" alongside a released draw.
+          allow read: if isSignedIn();
+          allow write: if isAdminOfTournamentId(tournamentId);
+        }
+
+        match /debates/{debateId} {
+          // Full debate doc, which may include an unreleased draw. Gated on
+          // "has a session" rather than on round.drawReleased, and that
+          // distinction is worth being precise about, because it's the one
+          // place this ruleset stops short of what the UI promises:
+          //
+          // The judge portal reads every round and every debate in the
+          // tournament and filters to its own panels client-side, so it needs
+          // unreleased debates - a judge is told their room before the draw
+          // goes public. A read rule can't inspect their URL token (see
+          // isValidJudgeToken), so there is no condition here that admits the
+          // judge and excludes a stranger.
+          //
+          // What isSignedIn() therefore buys is narrower than enforcement: it
+          // removes `allow read: if true`, so scraping now requires minting an
+          // anonymous token rather than a bare unauthenticated REST GET. The
+          // web API key needed for that is embedded in the client and public,
+          // so treat this as raising the cost, not closing the hole. **App
+          // Check is what turns it into a real boundary** - it attests the
+          // request came from a genuine app instance, which a curl loop can't
+          // fake. Enable it in the console and add firebase_app_check; the
+          // rules don't change.
+          allow read: if isSignedIn();
+          allow write: if isAdminOfTournamentId(tournamentId);
+
+          match /ballots/{ballotId} {
+            // isRegistered(), not isSignedIn(). Results are the most
+            // sensitive data in the database and this is the boundary the
+            // public standings snapshot exists to work around - an anonymous
+            // public visitor must not reach it. Note the judge portal has
+            // never been able to read ballots either (it had no session at
+            // all), so this is create-only for judges by design.
+            allow read: if isAdminOfTournamentId(tournamentId) || isRegistered();
+            allow create: if isRegistered() || isValidJudgeToken(request.resource.data);
+            allow update, delete: if isAdminOfTournamentId(tournamentId);
+          }
+        }
+      }
+
+      // The one collection here that is actually gated per-document rather
+      // than world-readable. Who broke is the most sensitive thing in the
+      // database before it's announced, and unlike rounds and debates
+      // nothing session-less needs the unannounced version - the judge
+      // portal never touches break categories.
+      //
+      // `roundsGenerated` is the release signal: a computed break is a draft
+      // the tab team may recompute several times, and generating the
+      // elimination rounds is the commitment. Note that rules are not
+      // filters - a query is rejected outright unless this condition can be
+      // proven for every document it could return - so the public site has
+      // to ask for `where('roundsGenerated', == true)` explicitly. That's
+      // BreakRepository.watchAnnounced; the admin screens keep the
+      // unfiltered query, which is legal for them via the second clause.
+      match /breakCategories/{categoryId} {
+        allow read: if (isSignedIn() && resource.data.roundsGenerated == true)
+                    || isAdminOfTournamentId(tournamentId);
+        allow write: if isAdminOfTournamentId(tournamentId);
+      }
+
+      // Snapshots an admin publishes for the public tab site. This exists
+      // because standings can't be computed by a public visitor: deriving
+      // them needs every ballot, and ballot reads require a *registered*
+      // session (see the ballots rule above). Rather than opening ballots up,
+      // the admin writes the finished table here and the public site reads
+      // that.
+      match /publicReleases/{releaseId} {
+        allow read: if isSignedIn();
+        allow write: if isAdminOfTournamentId(tournamentId);
+      }
+    }
+
+    match /teams/{teamId} {
+      allow read: if isSignedIn();
+      allow create: if isAdminOfTournamentRef(request.resource.data);
+      allow update, delete: if isAdminOfTournamentRef(resource.data);
+    }
+
+    match /institutions/{institutionId} {
+      allow read: if isSignedIn();
+      // Institutions aren't tournament-scoped (regions/institutions are
+      // shared reference data), so any registered admin can maintain them.
+      allow write: if isRegistered() && (isSuperAdmin() || myProfile().tournamentRoles.size() > 0);
+    }
+
+    match /adjudicators/{adjudicatorId} {
+      // Readable by any session, which is what lets the judge portal resolve
+      // /judge/{id}/{token} at all. Note this is also what makes the token a
+      // bearer secret rather than a password: it travels inside a document
+      // that any session can read, so anyone who can enumerate adjudicator
+      // ids can read the tokens. The token's job is to keep an *honest*
+      // judge's link private, not to withstand an attacker with database
+      // read access - see Adjudicator.privateUrlToken.
+      allow read: if isSignedIn();
+      allow create: if isAdminOfTournamentRef(request.resource.data);
+      allow update, delete: if isAdminOfTournamentRef(resource.data);
+
+      match /feedback/{feedbackId} {
+        allow read: if isAdminOfTournamentRef(get(/databases/$(database)/documents/adjudicators/$(adjudicatorId)).data);
+        // Same token path as ballots: an adjudicator following their
+        // /judge/{id}/{token} link has only an anonymous session, so the write
+        // carries the pair and this cross-checks it. isRegistered() on the
+        // first clause for the same reason as ballots - otherwise a throwaway
+        // session could forge feedback about any judge. Note it validates the
+        // *submitter's* token, not the token of the adjudicator being rated -
+        // those are different people, and requiring the target's token would
+        // make peer feedback impossible.
+        allow create: if isRegistered() || isValidJudgeToken(request.resource.data);
+        allow update, delete: if isAdminOfTournamentRef(get(/databases/$(database)/documents/adjudicators/$(adjudicatorId)).data);
+      }
+    }
+
+    match /venues/{venueId} {
+      allow read: if isSignedIn();
+      allow create: if isAdminOfTournamentRef(request.resource.data);
+      allow update, delete: if isAdminOfTournamentRef(resource.data);
+    }
+
+    // Same caveat as debates: gated on having a session, not on the parent
+    // round's motionReleased flag. Closing that properly needs a `released`
+    // boolean denormalized onto each motion, because motionReleased lives on
+    // the round and no client `where` clause can prove a fact about a
+    // different document - and rules are not filters, so the query would be
+    // rejected outright without one.
+    match /motions/{motionId} {
+      allow read: if isSignedIn();
+      allow create: if isAdminOfTournamentRef(request.resource.data);
+      allow update, delete: if isAdminOfTournamentRef(resource.data);
+    }
+  }
+}

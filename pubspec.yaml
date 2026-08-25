@@ -1,0 +1,38 @@
+name: debate_tab_app
+description: Tournament tabulation app for British Parliamentary and Asian Parliamentary debate, inspired by Tabbycat.
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Firebase
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.4.4
+
+  # State management
+  flutter_riverpod: ^2.6.1
+
+  # Routing
+  go_router: ^14.6.1
+
+  # Path-based web URLs instead of the default `/#/route` hash form, so a link
+  # to a draw or a judge ballot is pasteable. Already pulled in transitively by
+  # go_router, but main.dart imports it directly, so it is declared directly.
+  flutter_web_plugins:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

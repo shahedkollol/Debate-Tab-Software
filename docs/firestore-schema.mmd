@@ -1,0 +1,254 @@
+%% debate_tab_app — Firestore schema
+%% Generated from the Dart domain models in lib/features/*/domain/, so field
+%% names here are the literal Firestore keys, not a redrawing from memory.
+%%
+%% Render: paste into https://mermaid.live, or open in VS Code with the
+%% "Markdown Preview Mermaid Support" extension, or view on GitHub.
+%%
+%% READ THIS FIRST — three things an ER diagram cannot show about Firestore:
+%%
+%% 1. SOLID lines (||--o{) are true subcollections: the child physically
+%%    lives under the parent's document path. DOTTED lines (||..o{) are
+%%    id-field references between top-level collections — Firestore does not
+%%    enforce them, the app does.
+%% 2. Entities marked "EMBEDDED" are arrays/maps inside the parent document,
+%%    not collections. They have no document id and cannot be queried
+%%    independently. See firestore-tree.mmd for the real paths.
+%% 3. Firestore has no joins. Every dotted line is a separate read the client
+%%    performs and stitches together itself.
+
+erDiagram
+
+    users {
+        string uid PK "the doc id — Firebase Auth uid"
+        string email
+        string displayName
+        bool isSuperAdmin "manual console flag, never self-service"
+        map tournamentRoles "tournamentId to TournamentRole — a MAP not an array, so rules can do a direct key lookup"
+    }
+
+    TournamentRole {
+        string role "EMBEDDED in users.tournamentRoles — admin, adjudicator or team"
+        string adjudicatorId "set when role is adjudicator"
+        string teamId "set when role is team"
+    }
+
+    tournaments {
+        string id PK
+        string name
+        string slug "URL key for the public tab site"
+        string format "BP or AP — drives draw size, ballot layout, standings"
+        string creatorUid FK "immutable. THE authorization anchor: rules compare this to request.auth.uid"
+    }
+
+    rounds {
+        string id PK
+        int roundNo
+        string name
+        string stage "preliminary or elimination"
+        bool motionReleased "app-level gate only"
+        bool drawGenerated
+        bool drawReleased "app-level gate only"
+        bool resultsReleased
+        bool silent "never published — usually the last prelim"
+        string breakCategoryId FK "elimination rounds only"
+        int eliminationSeq "position in the knockout ladder"
+    }
+
+    availability {
+        string id PK "always the literal string current — one doc per round"
+        array unavailableTeamIds
+        array unavailableAdjudicatorIds
+        array unavailableVenueIds
+    }
+
+    debates {
+        string id PK "one room"
+        array teams "EMBEDDED DebateTeamEntry"
+        array panel "EMBEDDED DebateAdjudicatorEntry"
+        string venueId FK
+        int bracket "team points bracket this room was drawn from"
+        bool confirmed
+    }
+
+    DebateTeamEntry {
+        string teamId FK "EMBEDDED in debates.teams"
+        string side "BP og oo cg co — AP gov opp"
+    }
+
+    DebateAdjudicatorEntry {
+        string adjudicatorId FK "EMBEDDED in debates.panel"
+        string role "chair, panellist or trainee"
+    }
+
+    ballots {
+        string id PK
+        string motionId FK
+        bool confirmed "only confirmed ballots reach standings"
+        bool discarded
+        int version
+        string submitterUid "registered account, or the string unknown for judge-token submissions"
+        timestamp submittedAt "serverTimestamp"
+        array teamScores "EMBEDDED TeamScoreEntry"
+        array speakerScores "EMBEDDED SpeakerScoreEntry"
+        string submitterAdjudicatorId "judge flow only — half of the token credential"
+        string submitterToken "judge flow only — rules cross-check this against the adjudicator doc"
+    }
+
+    TeamScoreEntry {
+        string teamId FK "EMBEDDED in ballots.teamScores"
+        int points "BP 3-2-1-0, AP 1-0"
+        bool win
+    }
+
+    SpeakerScoreEntry {
+        string speakerId FK "EMBEDDED in ballots.speakerScores — matches TeamSpeaker.id, not a doc id"
+        string teamId FK
+        string speechType "substantive or reply"
+        double score
+        bool discardedFromRanking "iron-person duplicate speech"
+    }
+
+    breakCategories {
+        string id PK
+        string name
+        int breakSize "must fold cleanly — partial byes are rejected"
+        array eligibleTeamIds "empty means every team, an Open break"
+        array entries "EMBEDDED BreakEntry — the computed break"
+        array warnings
+        bool roundsGenerated "THE release flag rules actually enforce"
+    }
+
+    BreakEntry {
+        int seed "EMBEDDED in breakCategories.entries"
+        string teamId FK
+        int points
+        double speakerScoreTotal
+        int rank
+    }
+
+    publicReleases {
+        string id PK "always the literal string standings"
+        array teams "EMBEDDED PublicTeamRow"
+        array speakers "EMBEDDED PublicSpeakerRow"
+        array includedRoundNames "what was counted — the withheld list is shown at publish time"
+        timestamp publishedAt
+    }
+
+    PublicTeamRow {
+        int rank "EMBEDDED — stores team NAMES not ids, so the snapshot stands alone"
+        string teamName
+        int points
+        double speakerScoreTotal
+    }
+
+    PublicSpeakerRow {
+        int rank "EMBEDDED"
+        string name
+        string teamName
+        double totalScore
+    }
+
+    teams {
+        string id PK
+        string tournamentRef FK "top-level collection, scoped by this field"
+        string institutionId FK
+        string reference "the team's own name, e.g. A"
+        bool useInstitutionPrefix "prepend the institution code for display"
+        string type "normal, swing or bye"
+        array speakers "EMBEDDED TeamSpeaker"
+    }
+
+    TeamSpeaker {
+        string id "EMBEDDED in teams.speakers — client-generated, stable across name edits"
+        string name
+    }
+
+    adjudicators {
+        string id PK
+        string tournamentRef FK
+        string name
+        string institutionId FK
+        double testScore "drives chair selection and panel ordering"
+        bool independent
+        bool chairEligible
+        map conflicts "EMBEDDED AdjudicatorConflicts"
+        string privateUrlToken "BEARER SECRET — lives in a doc any session can read"
+    }
+
+    AdjudicatorConflicts {
+        array teamIds "EMBEDDED in adjudicators.conflicts"
+        array institutionIds
+        array adjudicatorIds
+    }
+
+    feedback {
+        string id PK
+        string tournamentRef FK
+        string roundId FK
+        string debateId FK
+        string source "adjudicator or team"
+        string sourceAdjudicatorId FK
+        string sourceTeamId FK
+        int score "1 to 5"
+        string comments
+        bool confidential
+        string submitterAdjudicatorId "the RATER's token pair, not the rated adjudicator's"
+        string submitterToken
+        timestamp submittedAt
+    }
+
+    institutions {
+        string id PK "NOT tournament-scoped — shared reference data across tournaments"
+        string name
+        string code "short form used in team display names"
+    }
+
+    venues {
+        string id PK
+        string tournamentRef FK
+        string name
+        int priority "higher priority rooms are filled first"
+    }
+
+    motions {
+        string id PK
+        string tournamentRef FK
+        string text
+        string roundId FK "null until assigned to a round"
+        string infoSlide
+    }
+
+    %% --- true subcollections (physical nesting) ---
+    tournaments ||--o{ rounds : "subcollection"
+    rounds ||--o| availability : "subcollection, single doc"
+    rounds ||--o{ debates : "subcollection"
+    debates ||--o{ ballots : "subcollection"
+    tournaments ||--o{ breakCategories : "subcollection"
+    tournaments ||--o| publicReleases : "subcollection, single doc"
+    adjudicators ||--o{ feedback : "subcollection"
+
+    %% --- embedded structures (same document) ---
+    users ||--o{ TournamentRole : "embedded map"
+    debates ||--o{ DebateTeamEntry : "embedded"
+    debates ||--o{ DebateAdjudicatorEntry : "embedded"
+    ballots ||--o{ TeamScoreEntry : "embedded"
+    ballots ||--o{ SpeakerScoreEntry : "embedded"
+    breakCategories ||--o{ BreakEntry : "embedded"
+    publicReleases ||--o{ PublicTeamRow : "embedded"
+    publicReleases ||--o{ PublicSpeakerRow : "embedded"
+    teams ||--o{ TeamSpeaker : "embedded"
+    adjudicators ||--|| AdjudicatorConflicts : "embedded"
+
+    %% --- id references across top-level collections (app-enforced) ---
+    users ||..o{ tournaments : "creatorUid"
+    tournaments ||..o{ teams : "tournamentRef"
+    tournaments ||..o{ adjudicators : "tournamentRef"
+    tournaments ||..o{ venues : "tournamentRef"
+    tournaments ||..o{ motions : "tournamentRef"
+    institutions ||..o{ teams : "institutionId, optional"
+    institutions ||..o{ adjudicators : "institutionId, optional"
+    venues ||..o{ debates : "venueId"
+    motions ||..o{ ballots : "motionId"
+    rounds ||..o| motions : "roundId, once assigned"
+    breakCategories ||..o{ rounds : "breakCategoryId, elimination rounds"

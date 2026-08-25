@@ -1,0 +1,37 @@
+team,institution,speaker1,speaker2,type,prefix
+Oxford A,Oxford,Eleanor Whitfield,Tom Hargreaves,normal,yes
+Oxford B,Oxford,Priya Raghunathan,James O'Brien,normal,yes
+Oxford C,Oxford,Zoë Bannerman,Callum Reid,normal,yes
+Oxford D,Oxford,Harriet Nkemelu,Daniel Voss,normal,yes
+Cambridge A,Cambridge,Anne-Marie Dubois,Oliver Penhale,normal,yes
+Cambridge B,Cambridge,Fatima Al-Rashid,Ben Stroud,normal,yes
+Cambridge C,Cambridge,Miles Ashworth,Sunita Kapoor,normal,yes
+UC Berkeley A,"University of California, Berkeley",José Álvarez,Grace Lindqvist,normal,yes
+UC Berkeley B,"University of California, Berkeley","Alexander ""Sasha"" Petrov",Naomi Feldman,normal,yes
+Harvard A,Harvard,Marcus Adeyemi,Claire Bouchard,normal,yes
+Harvard B,Harvard,Simone Vitale,Dev Raman,normal,yes
+Yale A,Yale,Isabel Contreras,Nathan Okonkwo,normal,yes
+Yale B,Yale,Wren Callahan,Yusuf Demir,normal,yes
+Sydney A,Sydney,Mia Fitzgerald,Lachlan Doyle,normal,yes
+Sydney B,Sydney,Ruby Anderton,Kai Tupou,normal,yes
+Sydney C,Sydney,Erin Mataira,Josh Pemberton,normal,yes
+Monash A,Monash,Aditi Sharma,Ethan Crowley,normal,yes
+Monash B,Monash,Nadia Haddad,Liam Whitlock,normal,yes
+Ateneo A,Ateneo de Manila,Bea Villanueva,Miguel Sarmiento,normal,yes
+Ateneo B,Ateneo de Manila,Katrina Lim,Paolo Bautista,normal,yes
+IIT Bombay A,IIT Bombay,Rohan Deshmukh,Ananya Iyer,normal,yes
+IIT Bombay B,IIT Bombay,Kabir Malhotra,Sneha Pillai,normal,yes
+Dhaka A,Dhaka,Tahmid Rahman,Nusrat Jahan,normal,yes
+Dhaka B,Dhaka,Arif Chowdhury,Samira Hoque,normal,yes
+Dhaka C,Dhaka,Imran Kabir,Farzana Akter,normal,yes
+BRAC A,BRAC,Zayan Mahmud,Ishrat Binte Alam,normal,yes
+BRAC B,BRAC,Raihan Siddique,Mehnaz Karim,normal,yes
+Tokyo A,Tokyo,Yuki Tanaka,Sho Nakamura,normal,yes
+Tokyo B,Tokyo,Haruna Ishikawa,Kenji Mori,normal,yes
+Cape Town A,Cape Town,Thandiwe Mokoena,Sipho Ndlovu,normal,yes
+Cape Town B,Cape Town,Lerato Khumalo,Riaan van der Merwe,normal,yes
+Toronto A,Toronto,Amara Osei,Julien Tremblay,normal,yes
+Toronto B,Toronto,Hannah Weiss,Devon Clarke,normal,yes
+LSE A,LSE,Sofia Marchetti,Omar Farouk,normal,yes
+Swing 1,,Rebecca Lund,Noah Petersen,swing,no
+Swing 2,,Ingrid Sørensen,Tobias Lange,swing,no

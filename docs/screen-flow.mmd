@@ -1,0 +1,111 @@
+%% debate_tab_app — screen flow / navigation map
+%%
+%% Every path below is a literal GoRoute from lib/core/router/app_router.dart.
+%% There are 31 of them. Grouped by the four entry points, because which one
+%% you come through determines what session you hold and therefore what you
+%% can read.
+%%
+%% Companion file: wireframes.pdf / wireframes.html for the screen layouts.
+
+flowchart TD
+    START(["App launch"]) --> SPLASH["/<br/><b>Splash</b><br/>waits for Firebase auth state"]
+
+    SPLASH -->|"no account"| LOGIN["/login<br/><b>Sign in</b>"]
+    SPLASH -->|"account, has admin role<br/>or no roles at all"| TLIST
+    SPLASH -->|"account, only adjudicator<br/>or team roles"| ADJHOME
+
+    LOGIN <-->|"Create account"| REG["/register<br/><b>Register</b><br/>starts with zero roles"]
+
+    %% ============ ADMIN =============
+    subgraph ADMIN["ADMIN — registered account, per-tournament authorization"]
+        direction TB
+        TLIST["/admin<br/><b>Tournament picker</b><br/>open to any account"]
+        TNEW["/admin/tournaments/new<br/><b>New tournament</b><br/>creating it is what makes you its admin"]
+        TDASH["/admin/tournaments/:id<br/><b>Tournament dashboard</b><br/>the hub — 9 tiles"]
+        TEDIT["/admin/tournaments/:id/edit<br/>Edit settings"]
+
+        TLIST --> TNEW --> TDASH
+        TLIST --> TDASH
+        TDASH --> TEDIT
+
+        PART["…/participants<br/><b>Participants</b><br/>tabs: Teams · Institutions"]
+        PNEW["…/participants/teams/new<br/>Add team + speakers"]
+        PEDIT["…/participants/teams/:teamId/edit"]
+        CSV{{"Import CSV dialog<br/>paste-box, column mapping,<br/>per-line error report"}}
+
+        ADJP["…/adjudicators<br/><b>Adjudicators</b><br/>test scores, conflicts, tokens"]
+        ANEW["…/adjudicators/new"]
+        AEDIT["…/adjudicators/:adjudicatorId/edit"]
+
+        VENP["…/venues<br/><b>Venues</b><br/>name + priority"]
+        MOTP["…/motions<br/><b>Motions</b><br/>text, info slide, round assignment"]
+
+        RNDP["…/draw<br/><b>Rounds</b><br/>add round, round settings,<br/>the 4 release switches"]
+        DRAWP["…/draw/:roundId<br/><b>Draw</b><br/>generate · regenerate · edit room"]
+        ALLOC["…/draw/:roundId/allocate<br/><b>Allocate adjudicators</b><br/>auto-allocate chairs, conflict warnings"]
+        AVAIL["…/draw/:roundId/availability<br/><b>Availability</b><br/>tabs: Teams · Adjudicators · Venues<br/>copy from another round"]
+        BALL["…/draw/:roundId/ballot/:debateId<br/><b>Ballots for a room</b><br/>confirm · discard"]
+        BNEW["…/draw/:roundId/ballot/:debateId/new<br/><b>Enter ballot</b><br/>team ranks + speaker scores"]
+
+        STAND["…/standings<br/><b>Standings</b><br/>tabs: Teams · Speakers<br/>+ the publish bar"]
+        BREAK["…/break<br/><b>Break and knockouts</b>"]
+        BCAT["…/break/:categoryId<br/><b>Break category</b><br/>compute · seed · generate elim rounds"]
+        FEED["…/feedback<br/><b>Feedback</b> per adjudicator"]
+        FADJ["…/feedback/:adjudicatorId<br/>One judge's feedback<br/>+ enter a paper form"]
+
+        TDASH --> PART --> PNEW
+        PART --> PEDIT
+        PART --> CSV
+        TDASH --> ADJP --> ANEW
+        ADJP --> AEDIT
+        TDASH --> VENP
+        TDASH --> MOTP
+        TDASH --> RNDP --> DRAWP
+        DRAWP --> ALLOC
+        DRAWP --> AVAIL
+        RNDP --> AVAIL
+        DRAWP --> BALL --> BNEW
+        TDASH --> STAND
+        TDASH --> BREAK --> BCAT
+        TDASH --> FEED --> FADJ
+        BCAT -.->|"generates elimination rounds"| RNDP
+        STAND -.->|"publish snapshot"| PUBT
+    end
+
+    %% ============ ADJUDICATOR =============
+    subgraph ADJSEC["SIGNED-IN ADJUDICATOR — account with a non-admin role"]
+        ADJHOME["/adjudicator<br/><b>My debates</b><br/>redirects away if the account has no<br/>adjudicator or team role anywhere"]
+    end
+
+    %% ============ JUDGE =============
+    subgraph JUDGE["JUDGE PORTAL — no account. Anonymous session + URL token"]
+        direction TB
+        JHOME["/judge/:adjudicatorId/:token<br/><b>Judge portal</b><br/>every round, filtered to your own panels"]
+        JBAL["…/ballot/:roundId/:debateId<br/><b>Submit ballot</b><br/>token travels inside the written doc"]
+        JFB["…/feedback/:roundId/:debateId/:targetId<br/><b>Feedback on a co-panellist</b>"]
+        JHOME --> JBAL
+        JHOME --> JFB
+        JBAL -.->|"on success"| JHOME
+        JFB -.->|"on success"| JHOME
+    end
+
+    %% ============ PUBLIC =============
+    subgraph PUBLIC["PUBLIC TAB SITE — no account. Anonymous session"]
+        direction TB
+        PHOME["/public<br/><b>Tournament list</b>"]
+        PUBT["/public/:slug<br/><b>Public tab site</b><br/>tabs: Draws · Standings · Break · Motions<br/>every tab keyed off a release flag"]
+        PHOME --> PUBT
+    end
+
+    GATE{{"PublicSessionGate<br/>signs the visitor in anonymously<br/>before the first Firestore read"}}
+    GATE --> PHOME
+    GATE --> JHOME
+    LINK(["Judge opens their private link"]) --> GATE
+    VISIT(["Spectator opens a shared link"]) --> GATE
+
+    classDef entry fill:#e8eefc,stroke:#2c4b9b,stroke-width:2px,color:#000
+    classDef hub fill:#fdf3e0,stroke:#b8860b,stroke-width:2px,color:#000
+    classDef gate fill:#fde8e8,stroke:#c0392b,stroke-width:2px,color:#000
+    class SPLASH,LOGIN,REG,START,LINK,VISIT entry
+    class TDASH,PUBT,JHOME,TLIST hub
+    class GATE gate

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "902290548386",
+    "project_id": "debatetabsoftware",
+    "storage_bucket": "debatetabsoftware.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:902290548386:android:3876300563299f7eaa19fb",
+        "android_client_info": {
+          "package_name": "com.example.debatetabsoftware"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCov87zDLXbkT2wcp3McHRdm__oZnGKhwY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

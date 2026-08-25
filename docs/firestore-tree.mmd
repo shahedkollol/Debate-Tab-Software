@@ -1,0 +1,54 @@
+%% debate_tab_app — Firestore document paths and the access tier on each
+%%
+%% The companion to firestore-schema.mmd. That one shows fields and
+%% relationships; this one shows the thing an ER diagram structurally cannot:
+%% the real document paths, and which rule guards each one.
+%%
+%% Access tiers, straight out of firestore.rules:
+%%   ANY      isSignedIn()            — any session, INCLUDING anonymous
+%%   ACCOUNT  isRegistered()          — a real email/password account
+%%   ADMIN    isAdminOfTournamentId() — creatorUid match, or isSuperAdmin
+%%   TOKEN    isValidJudgeToken()     — write-only, judge portal path
+%%
+%% The two tiers are not cosmetic. Public visitors and judges hold an
+%% ANONYMOUS session, which reaches ANY but never ACCOUNT — that is what keeps
+%% ballots and feedback out of reach of a token anyone can mint.
+
+flowchart TD
+    ROOT["(root)"]
+
+    ROOT --> USERS["users/{uid}<br/><b>read/write: ACCOUNT + self</b><br/>isSuperAdmin is console-only"]
+    ROOT --> TOURN["tournaments/{tournamentId}<br/>read: ANY · write: ADMIN<br/>create: ACCOUNT + creatorUid == self"]
+    ROOT --> TEAMS["teams/{teamId}<br/>read: ANY · write: ADMIN"]
+    ROOT --> ADJ["adjudicators/{adjudicatorId}<br/>read: ANY · write: ADMIN"]
+    ROOT --> VEN["venues/{venueId}<br/>read: ANY · write: ADMIN"]
+    ROOT --> MOT["motions/{motionId}<br/>read: ANY · write: ADMIN"]
+    ROOT --> INST["institutions/{institutionId}<br/>read: ANY · write: ACCOUNT with any admin role<br/>not tournament-scoped"]
+
+    TOURN --> RND["rounds/{roundId}<br/>read: ANY · write: ADMIN"]
+    TOURN --> BRK["breakCategories/{categoryId}<br/><b>read: ANY only if roundsGenerated == true</b><br/>or ADMIN · write: ADMIN"]
+    TOURN --> PUB["publicReleases/standings<br/>read: ANY · write: ADMIN<br/>the published snapshot"]
+
+    RND --> AVAIL["availability/current<br/>read: ANY · write: ADMIN<br/>one fixed doc id per round"]
+    RND --> DEB["debates/{debateId}<br/>read: ANY · write: ADMIN<br/>judges need UNRELEASED rooms, so no flag gate is possible"]
+
+    DEB --> BAL["ballots/{ballotId}<br/><b>read: ACCOUNT or ADMIN — never anonymous</b><br/>create: ACCOUNT or TOKEN · update/delete: ADMIN"]
+
+    ADJ --> FB["feedback/{feedbackId}<br/><b>read: ADMIN only</b><br/>create: ACCOUNT or TOKEN"]
+
+    subgraph LEGEND["Why some collections are nested and others are not"]
+        direction TB
+        L1["NESTED — rounds, debates, ballots, availability<br/>always read together as one round's working set,<br/>and a round delete takes its children with it"]
+        L2["TOP-LEVEL with a tournamentRef field —<br/>teams, adjudicators, venues, motions<br/>need sorting and querying across the whole tournament<br/>without a collectionGroup query"]
+        L3["Rules do NOT inherit downward.<br/>Every nested match block restates its own permissions —<br/>a write rule on rounds does not cover debates."]
+    end
+
+    classDef acct fill:#fde8e8,stroke:#c0392b,stroke-width:2px,color:#000
+    classDef admin fill:#fdf3e0,stroke:#b8860b,stroke-width:1px,color:#000
+    classDef any fill:#eaf4ea,stroke:#2d7d2d,stroke-width:1px,color:#000
+    classDef note fill:#f4f4f4,stroke:#999,stroke-dasharray:3 3,color:#000
+
+    class BAL,USERS acct
+    class FB,BRK admin
+    class TOURN,RND,DEB,AVAIL,TEAMS,ADJ,VEN,MOT,INST,PUB any
+    class L1,L2,L3 note
